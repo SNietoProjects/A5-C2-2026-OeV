@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Test Tema 5 — Ley del Consell | Opositar en Valencia</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;0,700;1,400&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --naranja: #d97706;
+    --naranja-claro: #fef3c7;
+    --naranja-borde: #f59e0b;
+    --azul-oscuro: #1e293b;
+    --texto: #374151;
+    --texto-suave: #6b7280;
+    --borde: #e5e7eb;
+    --fondo: #fafaf9;
+    --blanco: #ffffff;
+    --verde: #166534;
+    --verde-bg: #f0fdf4;
+    --verde-borde: #86efac;
+    --rojo: #991b1b;
+    --rojo-bg: #fef2f2;
+    --rojo-borde: #fca5a5;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Source Sans 3', sans-serif;
+    background: var(--fondo);
+    color: var(--texto);
+    min-height: 100vh;
+    font-size: 16px;
+    line-height: 1.6;
+  }
+  header { background: var(--blanco); border-bottom: 1px solid var(--borde); padding: 0; }
+  .header-top { max-width: 860px; margin: 0 auto; padding: 1.4rem 1.5rem 1rem; display: flex; align-items: flex-start; gap: 1.2rem; }
+  .header-logo { width: 48px; height: 48px; border-radius: 8px; object-fit: contain; flex-shrink: 0; }
+  .header-textos { flex: 1; }
+  .header-site { font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--naranja); font-weight: 600; margin-bottom: 3px; }
+  .header-titulo { font-family: 'Lora', serif; font-size: clamp(1.25rem, 3.5vw, 1.75rem); font-weight: 700; color: var(--azul-oscuro); line-height: 1.2; }
+  .header-sub { font-size: 0.88rem; color: var(--texto-suave); margin-top: 4px; }
+  .header-meta { background: var(--naranja-claro); border-top: 1px solid #fde68a; padding: 0.55rem 1.5rem; }
+  .header-meta-inner { max-width: 860px; margin: 0 auto; display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap; font-size: 0.83rem; color: #92400e; font-weight: 500; }
+  .barra-wrap { position: sticky; top: 0; z-index: 100; background: var(--blanco); border-bottom: 1px solid var(--borde); padding: 0.6rem 1.5rem; box-shadow: 0 1px 6px rgba(0,0,0,0.05); }
+  .barra-inner { max-width: 860px; margin: 0 auto; display: flex; align-items: center; gap: 1rem; }
+  .barra-track { flex: 1; height: 6px; background: #f3f4f6; border-radius: 99px; overflow: hidden; }
+  .barra-fill { height: 100%; background: var(--naranja); border-radius: 99px; transition: width 0.35s ease; width: 0%; }
+  .barra-num { font-size: 13px; font-weight: 600; color: var(--azul-oscuro); white-space: nowrap; min-width: 52px; }
+  .barra-score { font-size: 13px; color: var(--texto-suave); white-space: nowrap; }
+  .barra-score .ok { color: var(--verde); font-weight: 600; }
+  .barra-score .ko { color: var(--rojo); font-weight: 600; }
+  main { max-width: 860px; margin: 0 auto; padding: 2rem 1.5rem 5rem; }
+  .card { background: var(--blanco); border: 1px solid var(--borde); border-radius: 10px; padding: 1.5rem 1.6rem; margin-bottom: 1.4rem; transition: box-shadow 0.2s; }
+  .card:hover { box-shadow: 0 3px 14px rgba(0,0,0,0.06); }
+  .card-num { font-size: 11px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; color: var(--naranja); margin-bottom: 0.5rem; }
+  .card-pregunta { font-family: 'Lora', serif; font-size: 1rem; font-weight: 600; line-height: 1.55; color: var(--azul-oscuro); margin-bottom: 1.1rem; }
+  .opciones { display: flex; flex-direction: column; gap: 0.45rem; }
+  .opcion { display: flex; align-items: flex-start; gap: 0.7rem; padding: 0.7rem 1rem; border: 1.5px solid var(--borde); border-radius: 7px; cursor: pointer; background: var(--blanco); text-align: left; font-family: 'Source Sans 3', sans-serif; font-size: 0.93rem; color: var(--texto); line-height: 1.5; transition: border-color 0.15s, background 0.15s; width: 100%; }
+  .opcion:hover:not(:disabled) { border-color: var(--naranja-borde); background: var(--naranja-claro); }
+  .opcion .letra { font-weight: 700; color: var(--naranja); min-width: 18px; font-size: 0.85rem; margin-top: 2px; flex-shrink: 0; }
+  .opcion.correcta { border-color: var(--verde-borde); background: var(--verde-bg); color: var(--verde); }
+  .opcion.correcta .letra { color: #15803d; }
+  .opcion.incorrecta { border-color: var(--rojo-borde); background: var(--rojo-bg); color: var(--rojo); }
+  .opcion.incorrecta .letra { color: var(--rojo); }
+  .opcion:disabled { cursor: default; }
+  .explicacion { display: none; margin-top: 1rem; padding: 0.9rem 1rem 0.9rem 1.1rem; background: #fffbeb; border-left: 3px solid var(--naranja); border-radius: 0 6px 6px 0; font-size: 0.875rem; line-height: 1.65; color: var(--texto); }
+  .explicacion.visible { display: block; animation: fadeIn 0.22s ease; }
+  .explicacion strong { color: var(--azul-oscuro); }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
+  .resultado { display: none; background: var(--blanco); border: 1px solid var(--borde); border-radius: 12px; padding: 2.5rem 2rem 2rem; margin: 1.5rem 0 2rem; text-align: center; }
+  .resultado.visible { display: block; animation: fadeIn 0.3s ease; }
+  .resultado-eyebrow { font-size: 11px; text-transform: uppercase; letter-spacing: 2px; color: var(--naranja); font-weight: 600; margin-bottom: 0.5rem; }
+  .resultado h2 { font-family: 'Lora', serif; font-size: 1.75rem; font-weight: 700; color: var(--azul-oscuro); margin-bottom: 0.3rem; }
+  .resultado-nota { font-size: 3.2rem; font-weight: 700; color: var(--azul-oscuro); line-height: 1; margin: 1rem 0 0.3rem; font-family: 'Lora', serif; }
+  .resultado-nota span { color: var(--naranja); }
+  .calif-badge { display: inline-block; padding: 5px 16px; border-radius: 99px; font-size: 0.9rem; font-weight: 600; margin: 0.6rem 0 1.5rem; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin: 0 0 1.5rem; }
+  .stat { background: var(--fondo); border: 1px solid var(--borde); border-radius: 8px; padding: 0.9rem 0.5rem; }
+  .stat-num { font-size: 1.9rem; font-weight: 700; font-family: 'Lora', serif; }
+  .stat-lab { font-size: 0.78rem; color: var(--texto-suave); margin-top: 2px; }
+  .resultado-hint { font-size: 0.85rem; color: var(--texto-suave); margin-bottom: 1.2rem; }
+  .btn { display: inline-flex; align-items: center; gap: 6px; padding: 0.7rem 1.6rem; border-radius: 7px; font-family: 'Source Sans 3', sans-serif; font-size: 0.95rem; font-weight: 600; cursor: pointer; border: none; transition: all 0.18s; text-decoration: none; }
+  .btn-naranja { background: var(--naranja); color: white; }
+  .btn-naranja:hover { background: #b45309; transform: translateY(-1px); }
+  @media (max-width: 580px) { main { padding: 1.2rem 1rem 4rem; } .card { padding: 1.1rem 1.1rem; } .stats { grid-template-columns: 1fr 1fr; } .header-top { padding: 1rem; gap: 0.8rem; } .header-meta { padding: 0.5rem 1rem; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <img class="header-logo"
+      src="https://opositorgva.wordpress.com/wp-content/uploads/2024/04/cropped-opositar-en-valencia-logo-sin-fondo.png"
+      alt="Opositar en Valencia"
+      onerror="this.style.display='none'">
+    <div class="header-textos">
+      <div class="header-site">Opositar en Valencia · GVA</div>
+      <div class="header-titulo">Tema 5 — Ley 5/1983, de 30 de diciembre, del Consell</div>
+      <div class="header-sub">Título I: El President de la Generalitat · Título II: Del Consell</div>
+    </div>
+  </div>
+  <div class="header-meta">
+    <div class="header-meta-inner">
+      <span>📋 60 preguntas</span>
+      <span>🎯 Nivel medio-alto</span>
+      <span>🔀 Orden aleatorio en cada intento</span>
+      <span>✅ Explicación en cada respuesta</span>
+    </div>
+  </div>
+</header>
+
+<div class="barra-wrap">
+  <div class="barra-inner">
+    <div class="barra-track"><div class="barra-fill" id="barraFill"></div></div>
+    <span class="barra-num" id="barraNum">0 / 60</span>
+    <span class="barra-score"><span class="ok" id="scoreOk">✓ 0</span> &nbsp;<span class="ko" id="scoreKo">✗ 0</span></span>
+  </div>
+</div>
+
+<main id="mainContent"></main>
+
+<script>
+const BANCO = [
+
+  /* ══ TÍTULO I — EL PRESIDENT DE LA GENERALITAT ══ */
+
+  /* Cap. I — Elección y estatuto personal */
+  {
+    p: "Según el artículo 1 de la Ley del Consell, ¿qué cargos ostenta simultáneamente el President de la Generalitat?",
+    ops: [
+      "President de la Generalitat y President de Les Corts",
+      "President de la Generalitat y President del Consell, ostentando la más alta representación de la Comunitat Valenciana y la ordinaria del Estado en ésta",
+      "President de la Generalitat y Presidente del Consell Jurídico Consultivo",
+      "President de la Generalitat, President del Consell y representante ante el Senado"
+    ],
+    c: 1,
+    exp: "<strong>Respuesta correcta: B.</strong> El art. 1 de la Ley del Consell dispone que el President de la Generalitat «también lo es del Consell», dirige la acción del Consell y coordina sus funciones, y ostenta «la más alta representación de la Comunitat Valenciana, así como la ordinaria del Estado en ésta». Son dos roles institucionales distintos: máximo representante autonómico y representante ordinario del Estado."
+  },
+  {
+    p: "¿Quién elige al President de la Generalitat y quién lo nombra, según el artículo 2.1 de la Ley del Consell?",
+    ops: [
+      "Lo elige el pueblo valenciano directamente en elecciones y lo nombra el President de Les Corts",
+      "Lo elige Les Corts de entre sus miembros y lo nombra el Rey",
+      "Lo propone el Consell y lo nombra el Rey con refrendo del Presidente del Gobierno",
+      "Lo elige el Congreso de los Diputados y lo nombra el Rey"
+    ],
+    c: 1,
+    exp: "<strong>Respuesta correcta: B.</strong> El art. 2.1 de la Ley del Consell establece que «el President de la Generalitat será elegido por Les Corts de entre sus miembros y nombrado por el Rey». Debe ser Diputado de Les Corts, lo que le diferencia del Presidente del Gobierno estatal que no necesita ser parlamentario en el momento del nombramiento."
+  },
+  {
+    p: "En el procedimiento de investidura autonómica, ¿quién propone el candidato a President de la Generalitat según el artículo 2.2 de la Ley del Consell?",
+    ops: [
+      "El Rey, previa consulta con los grupos políticos con representación parlamentaria",
+      "El Presidente de Les Corts, previa consulta con los representantes de los grupos políticos con representación parlamentaria",
+      "El grupo parlamentario con mayor número de escaños en Les Corts",
+      "El candidato que obtuvo más votos en las elecciones autonómicas"
+    ],
+    c: 1,
+    exp: "<strong>Respuesta correcta: B.</strong> A diferencia del modelo estatal (art. 99 CE, donde propone el Rey), en la Comunitat Valenciana es el Presidente de Les Corts quien, previa consulta con los representantes designados por los grupos políticos con representación parlamentaria, propone el candidato, dando prioridad al que haya obtenido mayor apoyo."
+  },
+  {
+    p: "¿Qué mayoría se exige para la investidura del President de la Generalitat en la primera votación (art. 2.4 de la Ley del Consell)?",
+    ops: [
+      "Mayoría simple de los Diputados presentes",
+      "Mayoría de tres quintos de los miembros de derecho de Les Corts",
+      "Mayoría absoluta de los miembros de derecho de Les Corts",
+      "Mayoría de dos tercios de los miembros de derecho de Les Corts"
+    ],
+    c: 2,
+    exp: "<strong>Respuesta correcta: C.</strong> El art. 2.4 de la Ley del Consell exige «la mayoría absoluta de los miembros de derecho de Les Corts en primera votación». Si no se logra, la votación se repite 48 horas después y basta la mayoría simple. La referencia es a «miembros de derecho» (todos los escaños), no a presentes."
+  },
+  {
+    p: "Si en la investidura autonómica no se alcanza la mayoría simple en la segunda votación, ¿qué ocurre según el artículo 2.5 de la Ley del Consell?",
+    ops: [
+      "Se convoca inmediatamente una nueva elección autonómica",
+      "Se tramitarán sucesivas propuestas atendiendo al resto de candidatos presentados y los criterios del art. 2.2, pudiendo el Presidente de Les Corts retomar la ronda de consultas",
+      "El candidato con más votos en las elecciones asume la Presidencia de forma provisional",
+      "Les Corts eligen al President por mayoría simple en una tercera y definitiva votación"
+    ],
+    c: 1,
+    exp: "<strong>Respuesta correcta: B.</strong> El art. 2.5 establece que si no se otorga la confianza «se tramitarán sucesivas propuestas en la forma prevista en los apartados anteriores, atendiendo al resto de los candidatos presentados». Además, el Presidente de Les Corts «podrá, en su caso, retomar la ronda de consultas». No se convoca automáticamente nueva elección."
+  },
+  {
+    p: "¿Cuál es el plazo máximo que puede transcurrir sin que ningún candidato obtenga la investidura antes de que se disuelva Les Corts (art. 2.6 de la Ley del Consell)?",
+    ops: [
+      "Tres meses desde la primera votación de investidura",
+      "Dos meses desde la primera votación de investidura",
+      "Cuarenta y cinco días desde la primera votación",
+      "Seis meses desde la constitución de Les Corts"
+    ],
+    c: 1,
+    exp: "<strong>Respuesta correcta: B.</strong> El art. 2.6 dispone que si «transcurrido el plazo de dos meses a partir de la primera votación de investidura, ningún candidato obtuviera la confianza de Les Corts», el Presidente de Les Corts, por acuerdo de la Mesa, disolverá la Cámara y el President en funciones convocará nuevas elecciones."
+  },
+  {
+    p: "¿Quién convoca las nuevas elecciones cuando se agota el plazo de investidura sin candidato elegido, según el artículo 2.6 de la Ley del Consell?",
+    ops: [
+      "El Presidente de Les Corts",
+      "El Presidente del Gobierno central, mediante decreto",
+      "El President de la Generalitat en funciones",
+      "Les Corts en sesión plenaria extraordinaria"
+    ],
+    c: 2,
+    exp: "<strong>Respuesta correcta: C.</strong> El art. 2.6 distingue dos actos: el Presidente de Les Corts, por acuerdo de la Mesa, disuelve la Cámara; y es el President de la Generalitat en funciones quien convoca las nuevas elecciones. La disolución y la convocatoria corresponden a órganos distintos."
+  },
+  {
+    p: "¿En qué plazo debe publicarse en el BOE el nombramiento del President de la Generalitat por el Rey, según el artículo 3 de la Ley del Consell?",
+    ops: [
+      "En el plazo de cinco días",
+      "En el plazo de quince días",
+      "En el plazo de diez días",
+      "En el plazo de veinte días"
+    ],
+    c: 2,
+    exp: "<strong>Respuesta correcta: C.</strong> El art. 3 de la Ley del Consell establece que, comunicado el nombramiento por el Presidente de Les Corts al Rey, dicho nombramiento se publicará «en el Boletín Oficial del Estado y en el Diari Oficial de la Comunitat Valenciana en el plazo de diez días». La publicación en ambos diarios oficiales es simultánea."
+  },
+  {
+    p: "¿Cuándo comienza a ejercer sus funciones el President electo, según el artículo 4 de la Ley del Consell?",
+    ops: [
+      "A partir del día siguiente al de su elección por Les Corts",
+      "A partir de la fecha de su nombramiento formal por el Rey",
+      "A partir del día de la publicación en el BOE de su nombramiento por el Rey",
+      "A partir del día en que presta juramento ante Les Corts"
+    ],
+    c: 2,
+    exp: "<strong>Respuesta correcta: C.</strong> El art. 4 dispone que «el President electo comenzará a ejercer sus funciones a partir del día de la publicación en el Boletín Oficial del Estado de su nombramiento por el Rey». No es la fecha del nombramiento, sino la de su publicación oficial lo que determina el inicio del ejercicio."
+  },
+  {
+    p: "El artículo 5 de la Ley del Consell establece que el President debe prometer o jurar acatar la Constitución y el Estatuto. ¿Cuándo y dónde debe hacerlo?",
+    ops: [
+      "Antes de la publicación de su nombramiento en el BOE, en un acto solemne ante el Rey",
+      "En las primeras Corts a celebrar en Valencia tras su nombramiento por el Rey",
+      "En el Consell Jurídico Consultivo, en sesión especialmente convocada",
+      "En cualquier momento del primer mes desde su toma de posesión"
+    ],
+    c: 1,
+    exp: "<strong>Respuesta correcta: B.</strong> El art. 5 establece que el President «deberá prometer o jurar acatar la Constitución y el Estatuto de Autonomía de la Comunitat Valenciana en las primeras Corts a celebrar en Valencia tras su nombramiento por el Rey». En esas mismas Corts efectuará una «Proposición» de su programa de gobierno, sin que sea objeto de debate."
+  },
+  {
+    p: "¿Qué incompatibilidades establece el artículo 6 de la Ley del Consell para el President de la Generalitat?",
+    ops: [
+      "Es incompatible con cualquier función pública, incluida la de Diputado de Les Corts",
+      "Es incompatible con cualquier función pública que no derive de su cargo —excepto la de Diputado de Les Corts— y con cualquier actividad profesional o mercantil",
+      "Es incompatible únicamente con actividades empresariales y mercantiles de carácter privado",
+      "Es incompatible con ser miembro del Senado, pero puede compatibilizar otros cargos públicos de representación"
+    ],
+    c: 1,
+    exp: "<strong>Respuesta correcta: B.</strong> El art. 6 establece que el cargo de President «es incompatible con el ejercicio de cualquier otra función pública que no derive del ejercicio de su cargo, excepto la de Diputado de Les Corts; también es incompatible con cualquier actividad profesional o mercantil». La condición de Diputado de Les Corts es la única excepción expresa."
+  },
+  {
+    p: "Según el artículo 7 de la Ley del Consell, ¿ante qué órgano es responsable políticamente el President de la Generalitat?",
+    ops: [
+      "Ante el Consell Jurídico Consultivo de la Comunitat Valenciana",
+      "Ante Les Corts",
+      "Ante el Rey y las Cortes Generales",
+      "Ante el Tribunal Superior de Justicia de la Comunitat Valenciana"
+    ],
+    c: 1,
+    exp: "<strong>Respuesta correcta: B.</strong> El art. 7 es escueto y directo: «el President de la Generalitat es responsable políticamente ante Les Corts». Este precepto recoge el principio básico del parlamentarismo autonómico: el ejecutivo responde ante la cámara legislativa que lo eligió."
+  },
+  {
+    p: "El artículo 8 de la Ley del Consell enumera las causas de cese del President. ¿Cuál de las siguientes NO figura en dicho artículo como causa de cese?",
+    ops: [
+      "Por renovación de Les Corts a consecuencia de unas elecciones autonómicas",
+      "Por aprobación de una moción de censura",
+      "Por fallecimiento",
+      "Por condena penal firme a pena privativa de libertad"
+    ],
+    c: 3,
+    exp: "<strong>Respuesta correcta: D.</strong> El art. 8 enumera las causas de cese: renovación de Les Corts, aprobación de moción de censura, denegación de cuestión de confianza, dimisión o renuncia, pérdida de la condición de Diputado, incompatibilidad declarada y no subsanada en 10 días, incapacidad permanente declarada por Les Corts, y fallecimiento. La condena penal no figura expresamente como causa de cese."
+  },
+  {
+    p: "Cuando se produce la incapacidad o fallecimiento del President de la Generalitat (art. 8 de la Ley del Consell), ¿quién asume sus funciones como más alto representante de la Comunitat Valenciana?",
+    ops: [
+      "El Vicepresidente primero del Consell",
+      "El Conseller más antiguo en el cargo",
+      "El Presidente de Les Corts",
+      "El Secretario del Consell"
+    ],
+    c: 2,
+    exp: "<strong>Respuesta correcta: C.</strong> El art. 8 distingue dos funciones: como más alto representante de la Comunitat y ordinaria del Estado, las asume el Presidente de Les Corts; como President del Consell, los Vicepresidentes según su orden o, en su defecto, por antigüedad, y si no hay Vicepresidentes, el Conseller más antiguo."
+  },
+  {
+    p: "¿Cuál de las siguientes prerrogativas reconoce el artículo 9 de la Ley del Consell al President de la Generalitat?",
+    ops: [
+      "Tratamiento de excelentísimo señor",
+      "Tratamiento de muy honorable",
+      "Tratamiento de ilustrísimo señor",
+      "Tratamiento de honorable señor"
+    ],
+    c: 1,
+    exp: "<strong>Respuesta correcta: B.</strong> El art. 9.a) reconoce al President de la Generalitat el tratamiento de «muy honorable». Por contraste, el art. 30.2 establece que los Consellers tienen tratamiento de «honorable señor». Esta distinción de tratamientos protocolarios es un detalle habitual en las preguntas de oposición."
+  },
+
+  /* Cap. II — Atribuciones del President */
+  {
+    p: "¿Qué instrumento jurídico firma el President de la Generalitat con otras Comunidades Autónomas y con la Administración del Estado, según el artículo 10.c) de la Ley del Consell?",
+    ops: [
+      "Acuerdos marcos de colaboración, refrendados por el Consell",
+      "Convenios y Acuerdos de cooperación",
+      "Protocolos de actuación conjunta aprobados por Les Corts",
+      "Tratados bilaterales de cooperación interautonómica"
+    ],
+    c: 1,
+    exp: "<strong>Respuesta correcta: B.</strong> El art. 10.c) atribuye al President la función de «firmar los Convenios y Acuerdos de cooperación con la Administración del Estado y las demás Comunidades Autónomas». Esta es una atribución del President en su condición de más alto representante de la Comunitat, distinta de la función del Consell de proponer o suscribir convenios (art. 17 e) y f))."
+  },
+  {
+    p: "El artículo 11 de la Ley del Consell atribuye al President la promulgación de las Leyes de la Generalitat. ¿En qué plazo deben publicarse en el DOCV?",
+    ops: [
+      "En el plazo de siete días desde su aprobación",
+      "En el plazo de quince días desde su aprobación",
+      "En el plazo de veinte días desde su aprobación",
+      "En el plazo de treinta días desde su aprobación"
+    ],
+    c: 1,
+    exp: "<strong>Respuesta correcta: B.</strong> El art. 11 establece que el President promulga, en nombre del Rey, las Leyes de la Generalitat y dispone lo necesario para su publicación en el DOCV «en el plazo de quince días de su aprobación». Esta función la ejerce en su condición de representante ordinario del Estado en la Comunitat Valenciana."
+  },
+  {
+    p: "Según el artículo 12.1.b) de la Ley del Consell, ¿qué competencia organizativa tiene el President sobre las Consellerías?",
+    ops: [
+      "Proponer a Les Corts la creación, modificación y supresión de las Consellerías",
+      "Crear, modificar y suprimir las Consellerías y las Secretarías Autonómicas",
+      "Crear nuevas Consellerías, pero no suprimirlas sin acuerdo del Consell",
+      "Aprobar la estructura orgánica de cada Consellería a propuesta del Conseller respectivo"
+    ],
+    c: 1,
+    exp: "<strong>Respuesta correcta: B.</strong> El art. 12.1.b) atribuye al President la función de «crear, modificar y suprimir las Consellerías y las Secretarías Autonómicas». Esta es una competencia exclusiva del President, no del Consell. Refleja la capacidad del President de diseñar la arquitectura del ejecutivo autonómico."
+  },
+  {
+    p: "El artículo 12.1.l) de la Ley del Consell regula la cuestión de confianza. ¿Sobre qué materias puede plantearse?",
+    ops: [
+      "Exclusivamente sobre su programa de gobierno",
+      "Sobre su programa, una decisión política o un proyecto de Ley, previa deliberación del Consell",
+      "Sobre cualquier cuestión política, sin necesidad de deliberación previa del Consell",
+      "Solo sobre proyectos de ley de especial trascendencia, con acuerdo del Consell por mayoría absoluta"
+    ],
+    c: 1,
+    exp: "<strong>Respuesta correcta: B.</strong> El art. 12.1.l) establece que el President puede plantear la cuestión de confianza «previa deliberación del Consell» y «sobre su programa, una decisión política o un proyecto de Ley». El modelo valenciano es más amplio que el estatal (que solo admite programa o declaración de política general)."
+  },
+  {
+    p: "¿Qué condición previa exige el artículo 12.1.m) de la Ley del Consell para que el President pueda disolver Les Corts?",
+    ops: [
+      "Informe favorable del Consell Jurídico Consultivo",
+      "Autorización de Les Corts por mayoría simple",
+      "Previo acuerdo del Consell",
+      "Propuesta de al menos la mitad de los Consellers"
+    ],
+    c: 2,
+    exp: "<strong>Respuesta correcta: C.</strong> El art. 12.1.m) establece que el President puede «disolver Les Corts y convocar elecciones a las mismas, previo acuerdo del Consell». Esta condición diferencia el modelo valenciano del estatal: en el Estado la disolución es bajo la exclusiva responsabilidad del Presidente del Gobierno; en la Comunitat requiere acuerdo colegiado del ejecutivo."
+  },
+
+  /* ══ TÍTULO II — DEL CONSELL ══ */
+
+  /* Cap. I — Composición */
+  {
+    p: "El artículo 13 de la Ley del Consell define al Consell. ¿Qué potestades le atribuye expresamente?",
+    ops: [
+      "La potestad legislativa y ejecutiva de la Generalitat",
+      "La potestad ejecutiva y reglamentaria, dirigiendo la Administración de la Generalitat",
+      "La potestad ejecutiva, reglamentaria y de control de la función pública",
+      "La potestad de gobierno y administración de todos los entes locales valencianos"
+    ],
+    c: 1,
+    exp: "<strong>Respuesta correcta: B.</strong> El art. 13 define el Consell como «el órgano colegiado que ostenta la potestad ejecutiva y reglamentaria y dirige la Administración de la Generalitat». La potestad legislativa corresponde a Les Corts; la potestad judicial al Poder Judicial. El Consell actúa como Gobierno de la Comunitat Valenciana."
+  },
+  {
+    p: "Según el artículo 14 de la Ley del Consell, ¿qué órganos componen el Consell?",
+    ops: [
+      "El President, los Vicepresidentes, los Consellers y los Secretarios Autonómicos",
+      "El President de la Generalitat, el Vicepresidente o Vicepresidentes en su caso, y los Consellers",
+      "El President, los Consellers y el Secretario del Consell",
+      "El President, los Vicepresidentes, los Consellers y el Consell Jurídico Consultivo"
+    ],
+    c: 1,
+    exp: "<strong>Respuesta correcta: B.</strong> El art. 14.1 establece que el Consell se compone «del President de la Generalitat, del Vicepresidente o Vicepresidentes, en su caso, y de los Consellers». Los Vicepresidentes son opcionales («en su caso»). El art. 14.2 añade que los Secretarios Autonómicos podrán asistir cuando sean convocados, pero no son miembros del Consell."
+  },
+  {
+    p: "¿Qué funciones atribuye el artículo 15.1 de la Ley del Consell a los Vicepresidentes del Consell?",
+    ops: [
+      "Dirigir las Consellerías que les asigne el President y coordinar la acción de gobierno",
+      "Máximo apoyo y asesoramiento en las tareas del President y, según el caso, titular de un Departamento",
+      "Sustituir al President en todos los actos oficiales sin excepción",
+      "Ejercer la potestad reglamentaria en las materias que les delegue el Consell"
+    ],
+    c: 1,
+    exp: "<strong>Respuesta correcta: B.</strong> El art. 15.1 establece que los Vicepresidentes «llevarán a cabo las funciones de máximo apoyo y asesoramiento en las tareas desempeñadas por el President». Pueden ser titulares de un Departamento (ostentando también condición de Conseller) o no tener Departamento asignado (sin funciones ejecutivas propias)."
+  },
+  {
+    p: "Cuando no existen Vicepresidentes, ¿cómo se determina quién sustituye al President del Consell en caso de ausencia, según el artículo 15.1 de la Ley del Consell?",
+    ops: [
+      "El Conseller designado por el President; en su defecto, el que más tiempo lleve ininterrumpidamente en el cargo; y en caso de igualdad, según el orden de precedencia de las Consellerías",
+      "El Conseller más antiguo por edad",
+      "El Conseller que tenga mayor rango en el escalafón de la función pública autonómica",
+      "El Secretario del Consell hasta que se nombre un Vicepresidente"
+    ],
+    c: 0,
+    exp: "<strong>Respuesta correcta: A.</strong> El art. 15.1 establece una cadena de sustitución cuando no hay Vicepresidentes: primero el Conseller que el President designe expresamente; en su defecto, el que más tiempo lleve ininterrumpidamente en el cargo; y en caso de igualdad, según el orden de precedencia de las Consellerías establecido en el Decreto de creación."
+  },
+  {
+    p: "¿Qué cargo designa el President de la Generalitat entre los Vicepresidentes o Consellers, según el artículo 15.3 de la Ley del Consell?",
+    ops: [
+      "Un Portavoz del Consell con funciones de comunicación institucional",
+      "Un Secretario del Consell para ejercer las funciones establecidas en la Ley",
+      "Un Coordinador general de las Consellerías",
+      "Un Delegado del President en las Diputaciones Provinciales"
+    ],
+    c: 1,
+    exp: "<strong>Respuesta correcta: B.</strong> El art. 15.3 establece que el President nombrará, entre los Vicepresidentes o los Consellers, «un Secretario del Consell, para que ejerza las funciones establecidas en esta Ley». Además, el mismo artículo prevé que el President podrá designar de entre los miembros del Consell un portavoz."
+  },
+
+  /* Cap. II — Atribuciones */
+  {
+    p: "El artículo 16.b) de la Ley del Consell atribuye al Consell la «planificación y desarrollo de la política valenciana». ¿En qué capítulo de atribuciones se encuadra esta función?",
+    ops: [
+      "En materia de funciones ejecutivas y administrativas",
+      "En materia de política general de la Generalitat",
+      "En materia normativa",
+      "En relación con la actividad parlamentaria"
+    ],
+    c: 1,
+    exp: "<strong>Respuesta correcta: B.</strong> El art. 16 regula las competencias del Consell «en materia de política general de la Generalitat», entre las que figura «la planificación y desarrollo de la política valenciana» (art. 16.b). La Ley del Consell distingue cuatro grandes bloques de atribuciones: política general (art. 16), funciones ejecutivas y administrativas (art. 17), materia normativa (art. 18) y actividad parlamentaria (art. 19)."
+  },
+  {
+    p: "Según el artículo 17.a) de la Ley del Consell, ¿cómo se nombran los altos cargos de la Administración de la Generalitat?",
+    ops: [
+      "Los nombra y separa directamente el President sin necesidad de acuerdo del Consell",
+      "Los nombra y separa el Consell, a propuesta del Conseller correspondiente",
+      "Los nombra Les Corts a propuesta del Consell",
+      "Los nombra el Secretario del Consell por delegación del President"
+    ],
+    c: 1,
+    exp: "<strong>Respuesta correcta: B.</strong> El art. 17.a) atribuye al Consell la competencia de «nombrar y separar a los altos cargos de la Administración de la Generalitat, a propuesta del Conseller correspondiente». La propuesta es del Conseller competente, pero la decisión formal corresponde al Consell como órgano colegiado."
+  },
+  {
+    p: "¿Con cuánta antelación mínima debe el Consell presentar a Les Corts el proyecto de ley de presupuestos, según el artículo 18.e) de la Ley del Consell?",
+    ops: [
+      "Al menos con un mes de antelación al comienzo del ejercicio",
+      "Al menos con dos meses de antelación al comienzo del ejercicio",
+      "Al menos con tres meses de antelación al comienzo del ejercicio",
+      "Al menos con cuatro meses de antelación al comienzo del ejercicio"
+    ],
+    c: 1,
+    exp: "<strong>Respuesta correcta: B.</strong> El art. 18.e) establece que el Consell elaborará los proyectos de ley de presupuestos «para ser presentados a Les Corts al menos con dos meses de antelación al comienzo del correspondiente ejercicio». Este plazo garantiza tiempo suficiente para el debate y aprobación parlamentaria antes del inicio del año fiscal."
+  },
+  {
+    p: "El artículo 18.d) de la Ley del Consell faculta al Consell para dictar decretos-leyes. ¿Conforme a qué norma del Estatut d'Autonomia?",
+    ops: [
+      "Conforme al artículo 26.1 del Estatut d'Autonomia",
+      "Conforme al artículo 44.4 del Estatut d'Autonomia",
+      "Conforme al artículo 50.2 del Estatut d'Autonomia",
+      "Conforme al artículo 28.4 del Estatut d'Autonomia"
+    ],
+    c: 1,
+    exp: "<strong>Respuesta correcta: B.</strong> El art. 18.d) establece que el Consell puede «dictar decretos-leyes, conforme a lo establecido en el artículo 44.4 del Estatut d'Autonomia». Los decretos-leyes autonómicos son normas con rango de ley dictadas por el ejecutivo en casos de extraordinaria y urgente necesidad, debiendo ser convalidados o derogados por Les Corts."
+  },
+  {
+    p: "Según el artículo 19.c) de la Ley del Consell, ¿qué relación tiene el Consell con la posible disolución de Les Corts?",
+    ops: [
+      "El Consell propone la disolución al President, quien la acuerda bajo su exclusiva responsabilidad",
+      "El Consell adopta el previo acuerdo sobre la disolución que pueda plantear el President",
+      "El Consell puede disolver Les Corts por mayoría absoluta de sus miembros",
+      "El Consell informa, sin carácter vinculante, la propuesta de disolución del President"
+    ],
+    c: 1,
+    exp: "<strong>Respuesta correcta: B.</strong> El art. 19.c) dispone que corresponde al Consell «adoptar el previo acuerdo sobre la disolución de Les Corts que pueda plantear el President de la Generalitat». El acuerdo del Consell es condición previa e indispensable; sin él, el President no puede disolver la Cámara."
+  },
+  {
+    p: "El artículo 20.a) de la Ley del Consell faculta al Consell para acordar la interposición de recursos de inconstitucionalidad. ¿Ante qué órgano?",
+    ops: [
+      "Ante el Tribunal Superior de Justicia de la Comunitat Valenciana",
+      "Ante el Tribunal Constitucional",
+      "Ante el Tribunal Supremo, Sala de lo Contencioso-Administrativo",
+      "Ante las Cortes Generales, mediante solicitud de revisión legislativa"
+    ],
+    c: 1,
+    exp: "<strong>Respuesta correcta: B.</strong> El art. 20 regula las competencias del Consell en relación con el Estado y otras Comunidades Autónomas, facultándole para: acordar la interposición de recursos de inconstitucionalidad (ante el Tribunal Constitucional), plantear conflictos de competencia ante el TC, y comparecer en recursos y cuestiones de inconstitucionalidad que afecten a la Comunitat."
+  },
+
+  /* Cap. III — Funcionamiento */
+  {
+    p: "¿Qué carácter tienen las sesiones del Consell según el artículo 23 de la Ley del Consell?",
+    ops: [
+      "Carácter público, con transmisión en directo cuando así lo acuerde el President",
+      "Carácter reservado; solo se hará público el contenido de los acuerdos",
+      "Carácter semipúblico: pueden asistir los medios acreditados pero sin acceso a los documentos",
+      "Carácter abierto para los Diputados de Les Corts en calidad de observadores"
+    ],
+    c: 1,
+    exp: "<strong>Respuesta correcta: B.</strong> El art. 23 establece que «las sesiones del Consell tendrán carácter reservado; sólo se hará público el contenido de los acuerdos». Además, «los documentos que se elevan a la consideración del Consell tendrán carácter reservado hasta que se adopte acuerdo sobre los mismos». La reserva es la regla; la publicidad de los acuerdos, la excepción deliberada."
+  },
+  {
+    p: "¿Qué órganos colegiados puede constituir el Consell para estudiar y resolver materias de interés común a varios Departamentos, según el artículo 24 de la Ley del Consell?",
+    ops: [
+      "Comisiones Interdepartamentales",
+      "Comisiones Delegadas del Consell, de carácter permanente o temporal",
+      "Comisiones de Secretarios Autonómicos y Subsecretarios",
+      "Comités Técnicos Mixtos"
+    ],
+    c: 1,
+    exp: "<strong>Respuesta correcta: B.</strong> El art. 24 permite al Consell «constituir Comisiones Delegadas, de carácter permanente o temporal, que estudiarán y resolverán materias de interés común a algunos Departamentos». Su composición y funciones se determinan en Decretos de creación. Pueden integrarlas el President, Vicepresidentes, Consellers y, en su caso, Secretarios Autonómicos."
+  },
+  {
+    p: "¿Cuál es la diferencia entre las Comisiones Delegadas (art. 24) y las Comisiones Interdepartamentales (art. 25) de la Ley del Consell?",
+    ops: [
+      "Las Delegadas están integradas por Consellers; las Interdepartamentales, por altos cargos de la Administración valenciana",
+      "Las Delegadas tienen competencias normativas; las Interdepartamentales, solo funciones de estudio",
+      "Las Delegadas son permanentes; las Interdepartamentales solo pueden ser temporales",
+      "Las Delegadas las crea el President; las Interdepartamentales, Les Corts"
+    ],
+    c: 0,
+    exp: "<strong>Respuesta correcta: A.</strong> La distinción clave es de composición: las Comisiones Delegadas (art. 24) están integradas por miembros del Consell (President, Vicepresidentes, Consellers); las Comisiones Interdepartamentales (art. 25) están integradas por altos cargos de la Administración valenciana (nivel inferior). Las Delegadas resuelven; las Interdepartamentales estudian, coordinan, programan y formulan propuestas."
+  },
+  {
+    p: "El artículo 26 de la Ley del Consell crea la Comisión de Secretarios Autonómicos y Subsecretarios. ¿Quién la preside?",
+    ops: [
+      "El Vicepresidente primero del Consell",
+      "El miembro del Consell que ostente la condición de Secretario del Consell",
+      "El Conseller con mayor antigüedad en el cargo",
+      "El Subsecretario de la Presidencia de la Generalitat"
+    ],
+    c: 1,
+    exp: "<strong>Respuesta correcta: B.</strong> El art. 26.3 establece que «la Comisión será presidida por el miembro del Consell que ostente la condición de Secretario del Consell». Esta Comisión prepara las reuniones del Consell y trata cuestiones de interés común que no sean competencia de las Comisiones Delegadas o Interdepartamentales."
+  },
+
+  /* Cap. IV — Conselleria y Consellers */
+  {
+    p: "¿Cómo organiza el artículo 27 de la Ley del Consell la Administración de la Generalitat Valenciana?",
+    ops: [
+      "En Delegaciones Territoriales dirigidas por Delegados del Gobierno autonómico",
+      "En Consellerías o Departamentos, al frente de los cuales habrá un Conseller",
+      "En Secretarías Autonómicas con rango de Ministerio",
+      "En Organismos Autónomos y Entidades Públicas Empresariales"
+    ],
+    c: 1,
+    exp: "<strong>Respuesta correcta: B.</strong> El art. 27 establece que «la Administración de la Generalitat Valenciana se organiza en Consellerías o Departamentos, al frente de los cuales habrá un Conseller, miembro del Consell con funciones ejecutivas». Esta estructura departamental es la base organizativa del ejecutivo autonómico valenciano."
+  },
+  {
+    p: "El artículo 28.e) de la Ley del Consell atribuye a los Consellers el ejercicio de la potestad reglamentaria en las materias de su Departamento. ¿En qué forma jurídica se ejercita?",
+    ops: [
+      "En forma de Decreto del Consell, refrendado por el Conseller correspondiente",
+      "En forma de Decretos del President",
+      "En forma de Órdenes de la Conselleria",
+      "En forma de Instrucciones y Circulares de la Conselleria"
+    ],
+    c: 2,
+    exp: "<strong>Respuesta correcta: C.</strong> El art. 28.e) establece que los Consellers pueden «ejercer la potestad reglamentaria en las materias propias de su Conselleria, en forma de Órdenes de la Conselleria». Esto se corresponde con la jerarquía normativa del art. 32, donde las Órdenes de Consellerías ocupan el cuarto nivel, por debajo de los Decretos del Consell y del President y de las Órdenes de las Comisiones Delegadas."
+  },
+  {
+    p: "Según el artículo 28.h) de la Ley del Consell, ¿qué recursos resuelven los Consellers en vía administrativa?",
+    ops: [
+      "Los recursos contra cualquier resolución dictada en su Consellería, incluidas las de los organismos adscritos a una Secretaría Autonómica",
+      "Los recursos contra resoluciones de organismos o autoridades de su Consellería no adscritos a una Secretaría Autonómica, o los de ésta cuando no agoten la vía administrativa",
+      "Únicamente los recursos de reposición contra sus propias resoluciones",
+      "Solo los recursos de alzada contra resoluciones de los Organismos Autónomos adscritos"
+    ],
+    c: 1,
+    exp: "<strong>Respuesta correcta: B.</strong> El art. 28.h) precisa que los Consellers resolverán «en vía administrativa los recursos que se interpongan contra las Resoluciones de los Organismos o autoridades de su Consellería que no estén adscritos a una Secretaría Autonómica, o los de ésta cuando no agoten la vía administrativa, salvo las excepciones que establezcan otras leyes»."
+  },
+
+  /* Cap. V — Estatuto personal de los Consellers */
+  {
+    p: "¿Quién nombra y separa a los Consellers según el artículo 29.1 de la Ley del Consell?",
+    ops: [
+      "El Consell, en sesión plenaria, a propuesta del President",
+      "El President de la Generalitat",
+      "Les Corts, mediante votación de confianza en la investidura",
+      "El Rey, a propuesta del President de la Generalitat"
+    ],
+    c: 1,
+    exp: "<strong>Respuesta correcta: B.</strong> El art. 29.1 establece que «los Consellers son nombrados y separados por el President de la Generalitat». A diferencia del modelo estatal (donde el Rey nombra a los ministros a propuesta del Presidente), en la Comunitat Valenciana es el propio President quien ejerce directamente este poder."
+  },
+  {
+    p: "El artículo 29.2 de la Ley del Consell enumera las causas de cese de los Consellers. ¿Cuál de las siguientes SÍ figura como causa de cese?",
+    ops: [
+      "Por aprobación de una moción de censura individual por Les Corts",
+      "Por pérdida de la condición de Diputado de Les Corts",
+      "Por dimisión aceptada por el President",
+      "Por condena penal firme por delito doloso"
+    ],
+    c: 2,
+    exp: "<strong>Respuesta correcta: C.</strong> El art. 29.2 enumera como causas de cese de los Consellers: cese del President (continuando en funciones hasta el nuevo Consell), dimisión aceptada por el President, separación libremente decidida por el President, incompatibilidad sobrevenida y fallecimiento. La moción de censura individual y la condena penal no figuran expresamente."
+  },
+  {
+    p: "¿Qué tratamiento protocolar tienen los Consellers según el artículo 30.2 de la Ley del Consell?",
+    ops: [
+      "Muy honorable señor",
+      "Excelentísimo señor",
+      "Honorable señor",
+      "Ilustrísimo señor"
+    ],
+    c: 2,
+    exp: "<strong>Respuesta correcta: C.</strong> El art. 30.2 establece que «los Consellers tienen tratamiento de honorable señor». Recuérdese que el President tiene tratamiento de «muy honorable» (art. 9.a). Esta diferencia de tratamientos refleja la jerarquía institucional entre el President y los miembros del Consell."
+  },
+
+  /* Cap. VI — Potestad reglamentaria e iniciativa legislativa */
+  {
+    p: "El artículo 32 de la Ley del Consell establece la jerarquía de las normas reglamentarias. ¿Cuál es el orden correcto de mayor a menor rango?",
+    ops: [
+      "Decretos del Consell → Decretos del President → Órdenes de las Comisiones Delegadas → Órdenes de Consellerías → Disposiciones de órganos inferiores",
+      "Decretos del President → Decretos del Consell → Órdenes de Consellerías → Órdenes de las Comisiones Delegadas → Disposiciones de órganos inferiores",
+      "Decretos del Consell → Órdenes de las Comisiones Delegadas → Decretos del President → Órdenes de Consellerías → Disposiciones de órganos inferiores",
+      "Decretos del President → Decretos del Consell → Órdenes de las Comisiones Delegadas → Instrucciones y Circulares → Órdenes de Consellerías"
+    ],
+    c: 0,
+    exp: "<strong>Respuesta correcta: A.</strong> El art. 32 establece la siguiente jerarquía reglamentaria: 1.º Decretos del Consell; 2.º Decretos del President; 3.º Órdenes de las Comisiones Delegadas del Consell; 4.º Órdenes de Consellerías; 5.º Disposiciones de órganos inferiores por el orden de su jerarquía. Memorizar este orden es fundamental para la oposición."
+  },
+  {
+    p: "Según el artículo 33 de la Ley del Consell, ¿quién firma y refrenda los Decretos del Consell?",
+    ops: [
+      "Los firma el Secretario del Consell y los refrenda el President",
+      "Los firma el President y los refrenda el Conseller o Consellers correspondientes",
+      "Los firma y refrenda el President de forma unilateral",
+      "Los firma el Conseller competente y los refrenda el President"
+    ],
+    c: 1,
+    exp: "<strong>Respuesta correcta: B.</strong> El art. 33 establece que «los Decretos del Consell serán firmados por el President y refrendados por el Conseller o Consellers correspondientes». El refrendo por los Consellers implica su coresponsabilidad en el acto. Contrástese con los Decretos del President (art. 34), que los dicta él mismo en ejercicio de sus propias competencias."
+  },
+  {
+    p: "¿Qué tipo de normas adoptan la forma de Decretos del President según el artículo 34 de la Ley del Consell?",
+    ops: [
+      "Solo los acuerdos del Consell que el President decida elevar de rango",
+      "Las disposiciones de carácter general que dicte en ejercicio de sus competencias y los actos singulares cuando lo exija disposición legal o reglamentaria, en especial nombramientos y ceses",
+      "Exclusivamente los nombramientos y ceses de los miembros del Consell",
+      "Las disposiciones que afecten a más de una Consellería y que exijan coordinación del President"
+    ],
+    c: 1,
+    exp: "<strong>Respuesta correcta: B.</strong> El art. 34 establece que adoptarán la forma de Decreto del President: «las disposiciones de carácter general que dicte en el ejercicio de sus competencias» y «los actos singulares cuando lo exija alguna disposición legal o reglamentaria o lo disponga el propio President, y en especial los referidos a ceses y nombramientos y asignación de funciones a los distintos Consellers»."
+  },
+  {
+    p: "¿Dónde se publican las disposiciones y resoluciones que adopten la forma de Decreto, según el artículo 35 de la Ley del Consell?",
+    ops: [
+      "En el Boletín Oficial del Estado y en el Diari Oficial de la Comunitat Valenciana",
+      "Exclusivamente en el Diari Oficial de la Comunitat Valenciana",
+      "En el Boletín Oficial de la Provincia correspondiente y en el DOCV",
+      "En el DOCV y, adicionalmente, en el BOE cuando afecten a competencias compartidas"
+    ],
+    c: 1,
+    exp: "<strong>Respuesta correcta: B.</strong> El art. 35 establece que «las disposiciones y resoluciones que adopten la forma de Decreto se publicarán en el Diari Oficial de la Comunitat Valenciana». La publicación es exclusivamente en el DOCV, sin necesidad de publicación adicional en el BOE, salvo norma expresa en contrario."
+  },
+  {
+    p: "Las Órdenes de las Comisiones Delegadas del Consell (art. 36 de la Ley del Consell) son firmadas y refrendadas. ¿Por quién?",
+    ops: [
+      "Las firma el President del Consell y las refrenda el Conseller con más antigüedad de la Comisión",
+      "Las firma el Presidente de la Comisión y las refrenda el Secretario de la misma",
+      "Las firman todos los Consellers miembros de la Comisión conjuntamente",
+      "Las firma el Secretario del Consell y las refrenda el Conseller coordinador"
+    ],
+    c: 1,
+    exp: "<strong>Respuesta correcta: B.</strong> El art. 36 establece que las Órdenes de las Comisiones Delegadas del Consell «serán firmadas por el Presidente de la Comisión y refrendadas por el Secretario de la misma». Esta regla de firma y refrendo es análoga a la de los Decretos del Consell, adaptada a la estructura de las Comisiones."
+  },
+  {
+    p: "El artículo 39 de la Ley del Consell establece límites al ejercicio de la potestad reglamentaria. ¿Cuál de las siguientes NO puede hacerse mediante reglamento?",
+    ops: [
+      "Establecer plazos de tramitación de procedimientos administrativos",
+      "Establecer penas ni imponer exacciones, tasas parafiscales y otras cargas similares",
+      "Regular el procedimiento interno de funcionamiento de los organismos públicos",
+      "Establecer requisitos técnicos para el acceso a actividades profesionales reguladas"
+    ],
+    c: 1,
+    exp: "<strong>Respuesta correcta: B.</strong> El art. 39 prohíbe expresamente en el ejercicio de la potestad reglamentaria: (1) establecer penas ni imponer exacciones, tasas parafiscales y otras cargas similares; (2) imponer sanciones ni multas, salvo en casos expresamente autorizados por una Ley; (3) restringir derechos individuales, salvo en el marco de las Leyes. Estas materias están reservadas a la ley."
+  },
+  {
+    p: "El artículo 40 de la Ley del Consell establece la nulidad de pleno derecho de ciertos preceptos reglamentarios. ¿Cuál de los siguientes supuestos NO determina la nulidad según dicho artículo?",
+    ops: [
+      "Los que se opongan a la Constitución, el Estatuto de Autonomía y las Leyes",
+      "Los que infrinjan los de otras normas de jerarquía superior",
+      "Los que regulen materias reservadas a la Ley, salvo autorización expresa de la misma",
+      "Los que no hayan sido sometidos al trámite de audiencia cuando este es preceptivo"
+    ],
+    c: 3,
+    exp: "<strong>Respuesta correcta: D.</strong> El art. 40 establece cuatro causas de nulidad de pleno derecho de disposiciones generales: oposición a la CE, Estatuto y Leyes; infracción de normas de jerarquía superior; regulación de materias reservadas a la Ley sin autorización expresa; y contravención de las limitaciones del art. 39. La omisión del trámite de audiencia puede ser un vicio de procedimiento, pero el art. 40 no lo incluye expresamente como causa de nulidad."
+  },
+  {
+    p: "El artículo 41 de la Ley del Consell establece una regla sobre la relación entre resoluciones singulares y disposiciones generales. ¿En qué consiste?",
+    ops: [
+      "Las resoluciones singulares prevalecen sobre las disposiciones generales cuando son de rango igual o superior",
+      "Las resoluciones singulares no pueden vulnerar lo establecido en una disposición general, aunque aquéllas tengan grado igual o superior",
+      "Las disposiciones generales quedan derogadas tácitamente si se dictan resoluciones singulares contrarias de forma reiterada",
+      "Las resoluciones singulares pueden apartarse de las disposiciones generales si así lo justifica el interés público"
+    ],
+    c: 1,
+    exp: "<strong>Respuesta correcta: B.</strong> El art. 41 establece que «las resoluciones administrativas de carácter singular no podrán vulnerar lo establecido en una disposición de carácter general, aunque aquéllas tengan grado igual o superior a éstas». Este principio de inderogabilidad singular del reglamento es fundamental en Derecho Administrativo: ningún acto singular puede ir contra lo que establece una norma general."
+  },
+
+  /* Iniciativa legislativa — arts. 42 y 43 */
+  {
+    p: "Según el artículo 42 de la Ley del Consell, ¿qué órgano elabora el anteproyecto de Ley cuando la materia afecta a varias Consellerías?",
+    ops: [
+      "Una Comisión Interdepartamental creada al efecto",
+      "El Consell puede designar de su seno el miembro que asuma la coordinación",
+      "La Secretaría General de la Presidencia actúa como órgano coordinador",
+      "Los Consellers implicados elaboran conjuntamente el texto mediante Comisión Mixta"
+    ],
+    c: 1,
+    exp: "<strong>Respuesta correcta: B.</strong> El art. 42.2 establece que «en el caso de que la materia objeto de regulación afecte a varias Consellerías, el Consell podrá designar de su seno el miembro del mismo que asuma la coordinación». Se trata de un miembro del Consell (President, Vicepresidente o Conseller), no de un órgano técnico."
+  },
+  {
+    p: "¿Qué informes son preceptivos en la elaboración de anteproyectos de Ley según el artículo 42.3 de la Ley del Consell?",
+    ops: [
+      "El informe del Consell de Comptabilitat y el dictamen del Consell Jurídico Consultivo",
+      "El informe del subsecretario o subsecretarios competentes y el informe preceptivo de la Abogacía General de la Generalitat",
+      "El informe del Consell Jurídico Consultivo y el de Les Corts",
+      "Únicamente el informe de la Abogacía General de la Generalitat"
+    ],
+    c: 1,
+    exp: "<strong>Respuesta correcta: B.</strong> El art. 42.3 establece que será preceptivo «en todo caso, el informe del subsecretario o subsecretarios competentes» y «el informe preceptivo de la Abogacía General de la Generalitat». Ambos informes son obligatorios y no pueden omitirse ni siquiera por razones de urgencia."
+  },
+  {
+    p: "¿En qué plazo deben las Consellerías afectadas emitir su informe en el procedimiento de elaboración de reglamentos (art. 43.1.b de la Ley del Consell)?",
+    ops: [
+      "En el plazo máximo de cinco días",
+      "En el plazo máximo de siete días",
+      "En el plazo máximo de diez días",
+      "En el plazo máximo de quince días"
+    ],
+    c: 2,
+    exp: "<strong>Respuesta correcta: C.</strong> El art. 43.1.b) establece que cuando se remite copia del expediente a las Consellerías en cuyo ámbito pudiera incidir la norma, éstas deben emitir su informe «en el plazo máximo de diez días». Este plazo puede reducirse a siete días por razones de urgencia (como establece el propio artículo para el trámite de audiencia)."
+  },
+  {
+    p: "El artículo 43.1.c) de la Ley del Consell regula el trámite de audiencia en la elaboración de reglamentos. ¿Cuál es el plazo ordinario para presentar alegaciones?",
+    ops: [
+      "Diez días",
+      "Quince días",
+      "Veinte días",
+      "Treinta días"
+    ],
+    c: 1,
+    exp: "<strong>Respuesta correcta: B.</strong> El art. 43.1.c) establece que cuando el proyecto normativo afecte a la esfera de derechos e intereses legítimos de los ciudadanos, se dará audiencia «en el plazo de quince días». Este plazo puede reducirse a siete días por razones de urgencia. El trámite puede entenderse cumplido con la consulta a organizaciones representativas de los colectivos afectados."
+  },
+  {
+    p: "Según el artículo 43.1.f) de la Ley del Consell, ¿cuándo debe remitirse el expediente reglamentario al Consell Jurídico Consultivo?",
+    ops: [
+      "Siempre, con carácter previo a cualquier aprobación reglamentaria",
+      "Tras el informe de la Abogacía General, en los supuestos previstos legalmente",
+      "Solo cuando el reglamento afecte a derechos fundamentales reconocidos en la Constitución",
+      "Solo cuando lo solicite el Consell por mayoría absoluta"
+    ],
+    c: 1,
+    exp: "<strong>Respuesta correcta: B.</strong> El art. 43.1.f) establece que, emitido el informe de la Abogacía General, «el expediente será remitido al Consell Jurídico Consultiu de la Comunitat Valenciana para que evacue el pertinente dictamen en aquellos supuestos previstos legalmente». No es siempre preceptivo: solo en los casos que la legislación determine."
+  },
+  {
+    p: "¿Cuándo entran en vigor las disposiciones de carácter general autonómicas, según el artículo 43.3 de la Ley del Consell?",
+    ops: [
+      "A los veinte días de su publicación en el DOCV, salvo que se disponga otra cosa",
+      "El día siguiente al de su publicación en el DOCV, salvo que en las mismas se disponga otra cosa",
+      "En el plazo de diez días desde su publicación en el DOCV",
+      "Al día de su publicación en el DOCV, sin posibilidad de diferir la entrada en vigor"
+    ],
+    c: 1,
+    exp: "<strong>Respuesta correcta: B.</strong> El art. 43.3 establece que «las disposiciones de carácter general entrarán en vigor el día siguiente al de su publicación en el Diari Oficial de la Comunitat Valenciana, salvo que en las mismas se disponga otra cosa». Esta regla difiere de la estatal (20 días de vacatio legis del art. 2.1 del Código Civil), siendo la norma autonómica más ágil."
+  },
+  {
+    p: "¿Qué trámites del procedimiento de elaboración de reglamentos NO son preceptivos cuando el reglamento verse exclusivamente sobre materias organizativas de la Presidencia y las Consellerías (art. 43.2 de la Ley del Consell)?",
+    ops: [
+      "Los trámites de informe del subsecretario y de la Abogacía General",
+      "Los trámites de audiencia, informe de la Abogacía General y dictamen del Consell Jurídico Consultivo",
+      "Únicamente el dictamen del Consell Jurídico Consultivo",
+      "Todos los trámites, pudiendo aprobarse directamente por el órgano competente"
+    ],
+    c: 1,
+    exp: "<strong>Respuesta correcta: B.</strong> El art. 43.2 establece que «en aquellos Reglamentos que versen exclusivamente sobre materias organizativas de la Presidencia y las Consellerías, no serán preceptivos los trámites previstos en los apartados c), e) y f)». Estos apartados corresponden a: c) audiencia ciudadana, e) informe de la Abogacía General, f) dictamen del Consell Jurídico Consultivo. Sí son preceptivos los demás trámites."
+  },
+
+  /* Preguntas de síntesis y distinción */
+  {
+    p: "¿Cuál es la diferencia entre el cese del President de la Generalitat y el cese de los Consellers cuando cesa el primero (arts. 8 y 29 de la Ley del Consell)?",
+    ops: [
+      "Tanto el President como los Consellers cesan inmediatamente y sin continuación en funciones",
+      "El President cesa pero continúa hasta la publicación del nombramiento del sucesor en el BOE; los Consellers cesan pero continúan en funciones hasta la toma de posesión del nuevo Consell",
+      "Solo cesa el President; los Consellers se mantienen hasta que el nuevo President los sustituya individualmente",
+      "Cesan todos simultáneamente el día de la publicación del nombramiento del nuevo President en el BOE"
+    ],
+    c: 1,
+    exp: "<strong>Respuesta correcta: B.</strong> El art. 8 in fine dispone que el President continúa «hasta que se publique el nombramiento del nuevo President en el BOE». El art. 29.2.a) establece que los Consellers cesan cuando cesa el President «si bien continuarán en sus funciones hasta la toma de posesión del nuevo Consell». La referencia temporal es distinta para cada caso."
+  },
+  {
+    p: "El artículo 18.b) de la Ley del Consell regula la iniciativa legislativa del Consell. ¿En qué momento puede el Consell retirar un proyecto de ley de Les Corts?",
+    ops: [
+      "Solo antes de que comience el debate parlamentario en la comisión correspondiente",
+      "En cualquier momento de su tramitación ante Les Corts, siempre que no hubiere recaído acuerdo final de éstas",
+      "Solo durante los primeros 30 días desde su remisión a Les Corts",
+      "El Consell no puede retirar un proyecto de ley una vez remitido a Les Corts"
+    ],
+    c: 1,
+    exp: "<strong>Respuesta correcta: B.</strong> El art. 18.b) establece que «el Consell podrá retirar el proyecto de ley en cualquier momento de su tramitación ante Les Corts, siempre que no hubiere recaído acuerdo final de éstas». Una vez que Les Corts han adoptado un acuerdo definitivo (aprobación o rechazo), el Consell ya no puede retirar el proyecto."
+  },
+  {
+    p: "Según el artículo 12.2 de la Ley del Consell, ¿qué puede asignarse el President en cuanto a las materias de gobierno?",
+    ops: [
+      "Solo puede asumir la coordinación de las materias que afecten a más de dos Consellerías",
+      "Puede asignarse aquellas materias que considere oportuno, pudiendo disponer de la estructura orgánica adecuada",
+      "Solo puede asumir materias en caso de cese de un Conseller, hasta nuevo nombramiento",
+      "Solo puede asumir materias expresamente previstas en la Ley del Consell o en los Estatutos"
+    ],
+    c: 1,
+    exp: "<strong>Respuesta correcta: B.</strong> El art. 12.2 establece que «el President de la Generalitat podrá asignarse aquellas materias que considere oportuno, pudiendo disponer de la estructura orgánica adecuada para el desarrollo de sus funciones». Esta amplia habilitación refleja la posición preeminente del President en el ejecutivo autonómico."
+  },
+  {
+    p: "Cuando el President nombre Vicepresidentes sin Consellería o Consellers sin cartera (art. 12.2 de la Ley del Consell), ¿dónde se integran?",
+    ops: [
+      "En la Consellería de mayor rango por orden de precedencia",
+      "En la estructura de la Presidencia, pudiéndoles ser adscritas Secretarías Autonómicas y centros directivos",
+      "Forman un órgano colegiado propio dependiente directamente del President",
+      "Se integran en el Consell sin adscripción orgánica específica"
+    ],
+    c: 1,
+    exp: "<strong>Respuesta correcta: B.</strong> El art. 12.2 in fine establece que los Vicepresidentes sin Consellería asignada o Consellers sin cartera «se integrarán en la estructura de la Presidencia, pudiéndoles ser adscritas las Secretarías Autonómicas y centros directivos que se consideren oportunos para llevar a cabo sus funciones»."
+  },
+  {
+    p: "El artículo 10.i) de la Ley del Consell atribuye al President la representación de la Comunitat en el Comité de las Regiones de la UE. ¿Conforme a qué precepto del Estatut d'Autonomia?",
+    ops: [
+      "Conforme al artículo 60.1 del Estatut d'Autonomia",
+      "Conforme al artículo 61.3.c) del Estatut d'Autonomia",
+      "Conforme al artículo 62 del Estatut d'Autonomia",
+      "Conforme al artículo 44.4 del Estatut d'Autonomia"
+    ],
+    c: 1,
+    exp: "<strong>Respuesta correcta: B.</strong> El art. 10.i) dispone que el President «representará a la Comunitat Valenciana en el Comité de las Regiones de la Unión Europea, de conformidad con lo previsto en el artículo 61.3.c) del Estatut d'Autonomia». El Comité de las Regiones es el órgano consultivo de la UE que representa a los entes locales y regionales."
+  },
+  {
+    p: "¿Qué supuesto concreto prevé el artículo 42.6 de la Ley del Consell para prescindir de los trámites ordinarios en la elaboración de proyectos de ley?",
+    ops: [
+      "Cuando así lo acuerde el Consell por unanimidad de sus miembros",
+      "Cuando razones de urgencia así lo aconsejen, aprobando directamente el proyecto de ley y remitiéndolo a Les Corts, respetando los trámites preceptivos",
+      "Cuando el Consell Jurídico Consultivo emita dictamen favorable a la supresión de trámites",
+      "Cuando así lo solicite expresamente la mayoría parlamentaria de Les Corts"
+    ],
+    c: 1,
+    exp: "<strong>Respuesta correcta: B.</strong> El art. 42.6 establece que «el Consell podrá prescindir de los trámites previstos en el apartado 4 del presente artículo, con excepción de aquéllos que tengan carácter preceptivo, cuando razones de urgencia así lo aconsejen. En este caso, aprobará directamente el proyecto de Ley y lo remitirá a Les Corts». Los trámites preceptivos (subsecretarios, Abogacía General) no pueden omitirse ni por urgencia."
+  }
+];
+
+/* ── LÓGICA ── */
+let orden = [], respondidas = 0, aciertos = 0, errores = 0;
+const TOTAL = BANCO.length;
+
+function mezclar(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function actualizarBarra() {
+  const pct = (respondidas / TOTAL) * 100;
+  document.getElementById('barraFill').style.width = pct + '%';
+  document.getElementById('barraNum').textContent = respondidas + ' / ' + TOTAL;
+  document.getElementById('scoreOk').textContent = '✓ ' + aciertos;
+  document.getElementById('scoreKo').textContent = '✗ ' + errores;
+}
+
+function construirPreguntas() {
+  orden = mezclar([...Array(TOTAL).keys()]);
+  const main = document.getElementById('mainContent');
+  main.innerHTML = '';
+
+  orden.forEach((idx, pos) => {
+    const q = BANCO[idx];
+    const opsOrden = mezclar([0, 1, 2, 3]);
+    const letras = ['A', 'B', 'C', 'D'];
+
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.id = 'card-' + pos;
+
+    const numDiv = document.createElement('div');
+    numDiv.className = 'card-num';
+    numDiv.textContent = 'Pregunta ' + (pos + 1);
+
+    const pregDiv = document.createElement('div');
+    pregDiv.className = 'card-pregunta';
+    pregDiv.textContent = q.p;
+
+    const opcionesDiv = document.createElement('div');
+    opcionesDiv.className = 'opciones';
+
+    opsOrden.forEach((opIdx, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'opcion';
+      btn.dataset.correcto = (opIdx === q.c) ? '1' : '0';
+      btn.dataset.pos = pos;
+      btn.innerHTML = '<span class="letra">' + letras[i] + '</span><span>' + q.ops[opIdx] + '</span>';
+      btn.addEventListener('click', onOpcionClick);
+      opcionesDiv.appendChild(btn);
+    });
+
+    const expDiv = document.createElement('div');
+    expDiv.className = 'explicacion';
+    expDiv.id = 'exp-' + pos;
+    expDiv.innerHTML = q.exp;
+
+    card.appendChild(numDiv);
+    card.appendChild(pregDiv);
+    card.appendChild(opcionesDiv);
+    card.appendChild(expDiv);
+    main.appendChild(card);
+  });
+
+  const res = document.createElement('div');
+  res.className = 'resultado';
+  res.id = 'resultado';
+  res.innerHTML = `
+    <div class="resultado-eyebrow">Resultado final</div>
+    <h2>Test completado</h2>
+    <div class="resultado-nota"><span id="rNota">-</span><span style="font-size:1.5rem;color:var(--texto-suave)">/10</span></div>
+    <div id="rBadge" class="calif-badge"></div>
+    <div class="stats">
+      <div class="stat"><div class="stat-num" id="rOk" style="color:var(--verde)">-</div><div class="stat-lab">Correctas</div></div>
+      <div class="stat"><div class="stat-num" id="rKo" style="color:var(--rojo)">-</div><div class="stat-lab">Erróneas</div></div>
+      <div class="stat"><div class="stat-num" id="rPct">-</div><div class="stat-lab">% Acierto</div></div>
+    </div>
+    <p class="resultado-hint">Revisa las explicaciones en cada pregunta para reforzar los conceptos.</p>
+    <button class="btn btn-naranja" onclick="reiniciar()">🔄 Nuevo intento</button>
+  `;
+  main.appendChild(res);
+}
+
+function onOpcionClick(e) {
+  const btn = e.currentTarget;
+  const pos = parseInt(btn.dataset.pos);
+  const card = document.getElementById('card-' + pos);
+  const botones = card.querySelectorAll('.opcion');
+
+  botones.forEach(b => {
+    b.disabled = true;
+    if (b.dataset.correcto === '1') b.classList.add('correcta');
+    else if (b === btn) b.classList.add('incorrecta');
+  });
+
+  document.getElementById('exp-' + pos).classList.add('visible');
+
+  const esCorrecta = btn.dataset.correcto === '1';
+  if (esCorrecta) aciertos++; else errores++;
+  respondidas++;
+  actualizarBarra();
+
+  if (respondidas === TOTAL) mostrarResultado();
+}
+
+function mostrarResultado() {
+  const nota = ((aciertos / TOTAL) * 10).toFixed(1);
+  const pct = Math.round((aciertos / TOTAL) * 100);
+  let badge = '', color = '';
+  if (pct >= 90)      { badge = '🏆 Sobresaliente'; color = '#166534'; }
+  else if (pct >= 70) { badge = '✅ Notable';        color = '#1d4ed8'; }
+  else if (pct >= 50) { badge = '⚠️ Aprobado';      color = '#92400e'; }
+  else                { badge = '❌ Suspenso';       color = '#991b1b'; }
+
+  document.getElementById('rNota').textContent = nota;
+  document.getElementById('rOk').textContent = aciertos;
+  document.getElementById('rKo').textContent = errores;
+  document.getElementById('rPct').textContent = pct + '%';
+  const badgeEl = document.getElementById('rBadge');
+  badgeEl.textContent = badge;
+  badgeEl.style.background = color + '22';
+  badgeEl.style.color = color;
+  badgeEl.style.border = '1px solid ' + color + '44';
+
+  const res = document.getElementById('resultado');
+  res.classList.add('visible');
+  setTimeout(() => res.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+}
+
+function reiniciar() {
+  respondidas = 0; aciertos = 0; errores = 0;
+  actualizarBarra();
+  construirPreguntas();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+construirPreguntas();
+actualizarBarra();
+</script>
+</body>
+</html>
